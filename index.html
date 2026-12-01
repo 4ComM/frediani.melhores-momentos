@@ -113,6 +113,7 @@ body.lk header,body.lk main,body.lk footer,body.lk #md{display:none}
 #gf{width:min(360px,100%);display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--ln);border-top:2px solid #c8102e;border-radius:12px;padding:22px}
 #gf h1{font-size:18px}#gf p{color:var(--mut);font-size:13px}#gf input{font-size:16px;min-height:44px;padding:8px 12px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:8px}
 #gf button{min-height:44px;font-weight:700}#ge{color:#ff8a8a;font-size:13px;min-height:18px}
+.dls{display:flex}.dls .dl{flex:1}.dls .dl+.dl{border-left:1px solid var(--ln)}
 </style>
 </head>
 <body class="lk"><div id="gate"><form id="gf" autocomplete="off"><h1>Acesso restrito</h1><p>Melhores momentos · 4ComM. Digite a senha para abrir.</p><input type="password" id="pw" placeholder="Senha" autocomplete="current-password" autofocus><button class="chip on" type="submit">Entrar</button><div id="ge"></div></form></div>
@@ -135,14 +136,14 @@ body.lk header,body.lk main,body.lk footer,body.lk #md{display:none}
 <div id="md" role="dialog" aria-modal="true" aria-label="Lance"><div class="box">
   <div class="vd" id="vdw"><video id="vv" controls playsinline preload="metadata"></video><iframe id="fr" allow="autoplay; fullscreen" allowfullscreen title="Vídeo do lance"></iframe></div>
   <div class="in"><div class="t"><div class="jg" id="mj"></div><div class="mt" id="mm"></div><div class="tx" id="mt"></div></div>
-  <div class="nav"><button id="pv" aria-label="Anterior">← Anterior</button><button id="nx" aria-label="Próximo">Próximo →</button><a id="ab" rel="noopener">⬇ Baixar vídeo</a><button id="fc">Fechar ✕</button></div></div>
+  <div class="nav"><button id="pv" aria-label="Anterior">← Anterior</button><button id="nx" aria-label="Próximo">Próximo →</button><a id="ab" rel="noopener">⬇ Com marcação</a><a id="ab2" rel="noopener">⬇ Sem marcação</a><button id="fc">Fechar ✕</button></div></div>
 </div></div>
 <script>
-const SALT=Uint8Array.from(atob('3c0jdfRT4ayobNXZsVKE7A=='),c=>c.charCodeAt(0));let KEY=null,D=null,TK=0;const URLS={};
+const SALT=Uint8Array.from(atob('cEhBIB5b+nNWYj/ba1WXCA=='),c=>c.charCodeAt(0));let KEY=null,D=null,TK=0;const URLS={};
 async function derive(pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:SALT,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])}
 async function dec(u){const r=await fetch(u);if(!r.ok)throw new Error('http');const b=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12))}
-async function blobUrl(kind,id){const k=kind+id;if(!URLS[k]){const buf=await dec(kind+'/'+id+'.bin');URLS[k]=URL.createObjectURL(new Blob([buf],{type:kind==='v'?'video/mp4':'image/jpeg'}))}return URLS[k]}
-async function baixar(id,el){const t=el.textContent;el.textContent='Preparando…';try{const u=await blobUrl('v',id);const l=document.createElement('a');l.href=u;l.download=id+'.mp4';document.body.appendChild(l);l.click();l.remove()}catch(_){}el.textContent=t}
+async function blobUrl(kind,id){const k=kind+id;if(!URLS[k]){const buf=await dec(kind+'/'+id+'.bin');URLS[k]=URL.createObjectURL(new Blob([buf],{type:kind!=='p'?'video/mp4':'image/jpeg'}))}return URLS[k]}
+async function baixar(id,el,kind){kind=kind||'v';const t=el.textContent;el.textContent='Preparando…';try{const u=await blobUrl(kind,id);const l=document.createElement('a');l.href=u;l.download=id+(kind==='s'?'_sem_marcacao':'')+'.mp4';document.body.appendChild(l);l.click();l.remove()}catch(_){}el.textContent=t}
 async function iniciar(){D=JSON.parse(new TextDecoder().decode(await dec('d.bin')));
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const NOME=Object.fromEntries(D.tipos),ORD=D.tipos.map(t=>t[0]);
@@ -169,7 +170,7 @@ const baixa=x=>'#';
 function card(x){
   const i=vis.indexOf(x);
   return `<article class="c"><button class="op" data-i="${i}"><div class="th"><img loading="lazy" decoding="async" alt="" data-p="${x.id}" onerror="this.remove()"><div class="pl"><span></span></div><span class="id">${x.id}</span></div>
-  <div class="bd"><div class="es">${est(x.s)}</div><div class="jg">${jogo(x)}</div><div class="mt">${dt(x.dt)} · ${esc(x.cp)}${tmp(x)?' · '+tmp(x):''}</div><div class="tx">${esc(x.tx)}</div></div></button><a class="dl" href="#" data-dl="${x.id}">⬇ Baixar vídeo</a></article>`;
+  <div class="bd"><div class="es">${est(x.s)}</div><div class="jg">${jogo(x)}</div><div class="mt">${dt(x.dt)} · ${esc(x.cp)}${tmp(x)?' · '+tmp(x):''}</div><div class="tx">${esc(x.tx)}</div></div></button><div class="dls"><a class="dl" href="#" data-dl="${x.id}">⬇ Com marcação</a><a class="dl" href="#" data-dl="${x.id}" data-k="s">⬇ Sem marcação</a></div></article>`;
 }
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);const im=e.target;blobUrl('p',im.dataset.p).then(u=>{im.src=u}).catch(()=>im.remove())}}),{rootMargin:'300px'});
 function posters(){document.querySelectorAll('img[data-p]:not([src])').forEach(im=>io.observe(im))}
@@ -199,7 +200,7 @@ function abre(i){
   if(!pushed){history.pushState({m:1},'');pushed=true}
   $('#mj').innerHTML=`${jogo(x)} <span class="es">${est(x.s)}</span>`;
   $('#mm').textContent=[dt(x.dt),x.cp,tmp(x),NOME[x.t]].filter(Boolean).join(' · ');
-  $('#mt').textContent=x.tx;$('#ab').href='#';$('#ab').dataset.dl=x.id;
+  $('#mt').textContent=x.tx;$('#ab').href='#';$('#ab').dataset.dl=x.id;$('#ab2').href='#';$('#ab2').dataset.dl=x.id;$('#ab2').dataset.k='s';
   $('#md').classList.add('on');document.documentElement.classList.add('mo');$('.box').scrollTop=0;$('#pv').disabled=i===0;$('#nx').disabled=i===vis.length-1;
 }
 function esconde(){const vv=$('#vv');vv.onerror=null;vv.pause();vv.removeAttribute('src');vv.removeAttribute('poster');vv.load();$('#md').classList.remove('on');document.documentElement.classList.remove('mo');$('#fr').src='about:blank';atual=-1}
@@ -208,7 +209,7 @@ addEventListener('popstate',()=>{if(atual>=0){pushed=false;esconde()}});
 $('#ft').addEventListener('click',()=>{const a=$('#fx').classList.toggle('ab');$('#ft').setAttribute('aria-expanded',a);$('#ft').textContent=a?'Filtros ▴':'Filtros ▾'});
 MOB.addEventListener('change',()=>{desenha()});
 document.addEventListener('click',e=>{
-  const dl=e.target.closest('[data-dl]');if(dl){e.preventDefault();return baixar(dl.dataset.dl,dl)}
+  const dl=e.target.closest('[data-dl]');if(dl){e.preventDefault();return baixar(dl.dataset.dl,dl,dl.dataset.k)}
   const c=e.target.closest('.op');if(c)return abre(+c.dataset.i);
   const t=e.target.closest('[data-t]');if(t){tipo=t.dataset.t;chips();return desenha()}
   if(e.target.id==='md'||e.target.id==='fc')fecha();
